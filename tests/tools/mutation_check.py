@@ -419,6 +419,8 @@ MUTATIONS = [
     ('M949', 'chat accepts public snapshots', 'src/par/mcp/snapshots.py', 'meta.st_mode & 0o077', 'False', T + 'test_mcp_chat'),
     ('M950', 'chat sends the transcript every turn', 'src/par/execution/dialogue.py', 'prompt = followup if reused else fresh', 'prompt = fresh', T + 'test_mcp_chat'),
     ('M951', 'JSON nesting bound removed', 'src/par/mcp/protocol.py', 'if depth > 128:', 'if False:', T + 'test_mcp_protocol'),
+    ('M952', 'dialogue loses its own process group', 'src/par/execution/subprocesses.py', 'start_new_session=True, bufsize=0', 'start_new_session=False, bufsize=0', T + 'test_mcp_chat'),
+    ('M953', 'dialogue trusts unrelated results', 'src/par/execution/dialogue.py', 'or event.data.get("conversation_id") != self.identity', '', T + 'test_mcp_chat'),
 ]
 
 

@@ -132,3 +132,17 @@ class Dialogue(AgyWorld):
             self.assertIn("timed out", str(self.send(turn=3)))
         self.assertEqual(len(self.tools.history["test"]), 4)
         self.assertFalse(Path(self.last_run()["cwd"]).exists())
+
+    def test_private_process_group_and_turn_identity(self):
+        import os
+        self.play(healthy("first"))
+        self.read(self.send())
+        proc = self.tools.sessions["test"].proc
+        self.assertEqual(os.getpgid(proc.pid), proc.pid)
+        self.assertFalse(os.get_blocking(proc.stdin.fileno()))
+        wrong = samples.result("wrong session")
+        wrong["result"]["conversation_id"] = "unrelated"
+        self.play([wrong])
+        self.assertTrue(self.send("next", 2)["isError"])
+        self.assertIsNotNone(proc.poll())
+        self.assertEqual(len(self.tools.history["test"]), 2)

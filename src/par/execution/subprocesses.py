@@ -23,6 +23,7 @@ import subprocess
 import threading
 import time
 from collections import deque
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
@@ -379,3 +380,26 @@ def run_process(
         logs_truncated=any(p.truncated for p in pumps), escalated=escalated, strays_killed=strays,
         events_dropped=counters["dropped"], unparsed=counters["unparsed"],
     )
+
+@contextmanager
+def stream_worker(argv: list[str], *, cwd: Path, env: dict[str, str]):
+    """Own the process group and nonblocking pipes across multiple interactive turns."""
+    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, start_new_session=True, bufsize=0) as proc:
+        try:
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                os.set_blocking(stream.fileno(), False)
+            yield proc
+        finally:
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=0.4)
+            except subprocess.TimeoutExpired:
+                _signal_group(proc.pid, signal.SIGTERM)
+                try:
+                    proc.wait(timeout=0.5)
+                except subprocess.TimeoutExpired:
+                    _signal_group(proc.pid, signal.SIGKILL)
+                    proc.wait(timeout=2)
+            if group_alive(proc.pid):
+                terminate_group(proc.pid, grace=0.3)

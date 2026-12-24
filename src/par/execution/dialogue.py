@@ -4,8 +4,6 @@ from __future__ import annotations
 import json
 import os
 import selectors
-import signal
-import subprocess
 import tempfile
 import threading
 import time
@@ -13,6 +11,7 @@ from contextlib import ExitStack
 from pathlib import Path
 
 from par.core.attempt import child_env
+from par.execution.subprocesses import stream_worker
 from par.providers.antigravity import MAX_TEXT, AntigravityAdapter
 from par.providers.base import RunRequest, RunOutcome
 
@@ -56,41 +55,7 @@ class Session:
         self.resources.callback(self.adapter.cleanup, request, home, tmp)
         self.adapter.prepare(request, home, tmp)
         env = child_env(dict(self.adapter.environment(request)), home, tmp)
-        self.proc = subprocess.Popen(self.adapter.build_argv(request), cwd=workspace, env=env,
-                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                     start_new_session=True, bufsize=0)
-        self.resources.callback(self._stop, self.proc)
-        for stream in (self.proc.stdin, self.proc.stdout, self.proc.stderr):
-            os.set_blocking(stream.fileno(), False)
-
-    @staticmethod
-    def _stop(proc):
-        if proc.poll() is not None:
-            proc.stdin.close()
-            proc.stdout.close()
-            proc.stderr.close()
-            return
-        proc.stdin.close()
-        try:
-            proc.wait(timeout=0.4)
-            proc.stdout.close()
-            proc.stderr.close()
-            return
-        except subprocess.TimeoutExpired:
-            pass
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                os.killpg(proc.pid, sig)
-            except ProcessLookupError:
-                break
-            try:
-                proc.wait(timeout=0.5)
-                break
-            except subprocess.TimeoutExpired:
-                continue
-        proc.stdout.close()
-        proc.stderr.close()
-        proc.wait(timeout=2)
+        self.proc = self.resources.enter_context(stream_worker(self.adapter.build_argv(request), cwd=workspace, env=env))
 
     def close(self):
         with self.lock:
@@ -109,6 +74,8 @@ class Session:
             try:
                 if self.timer:
                     self.timer.cancel()
+                if self.cancel.is_set():
+                    raise DialogueError("Cancelled")
                 if self.proc and self.proc.poll() is not None:
                     self.close()
                 reused = self.proc is not None
