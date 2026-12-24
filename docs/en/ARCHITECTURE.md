@@ -144,3 +144,11 @@ provider and the host.
   read `par task result` for the Kernel's classification.
 - On hosts where the Kernel cannot signal a child process group, the process-control tests fail
   rather than skip; the macOS and GitHub Ubuntu runs are recorded in the release readiness ledger.
+
+## Optional dialogue in 1.2
+
+The task runner closes stdin after one request and decides the outcome after exit. An interactive CLI needs a result boundary per turn. The opt-in MCP tools therefore keep the task runner and database schema unchanged. The MCP thread checks the coordinator lease, route and budget, records metadata and owns history. A single executor handles bounded nonblocking pipes in a temporary empty workspace. Only one request can be outstanding. Sessions never share working directories, homes or pipes.
+
+The adapter supplies preflight, CLI arguments, environment, permissions and event parsing. A strict init and matching terminal identity are required. Failure discards native state. Optional persistence stores only validated text and model metadata. See [lifecycle and limits](../specs/MCP_BRIDGE_SPEC.md).
+
+Process creation and process-group termination stay in `execution/subprocesses.py`. The dialogue session owns the lifetime of that context, reads bounded stdout and stderr, and removes its private scratch directory on normal exit. A kill or machine crash can leave temporary files. The bridge's local snapshot option is independent of task evidence.

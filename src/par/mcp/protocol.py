@@ -44,6 +44,22 @@ def read_frame(stream: BinaryIO, limit: int = MAX_LINE_BYTES) -> "tuple[str, byt
 def decode(body: bytes) -> Any:
     """Parse one line strictly: UTF-8 JSON with no duplicate keys and no NaN or Infinity. Raises ValueError, and
     RecursionError for absurd nesting; the caller turns both into a parse error."""
+    # Python 3.14 may accept nesting far beyond the interpreter recursion limit.
+    depth = 0
+    quoted = escaped = False
+    for byte in body:
+        if escaped:
+            escaped = False
+        elif quoted and byte == 92:
+            escaped = True
+        elif byte == 34:
+            quoted = not quoted
+        elif not quoted and byte in b"[{":
+            depth += 1
+            if depth > 128:
+                raise ValueError("excessive JSON nesting")
+        elif not quoted and byte in b"]}":
+            depth -= 1
     return json.loads(body.decode("utf-8"), object_pairs_hook=_unique_keys, parse_constant=_refuse_constant)
 
 

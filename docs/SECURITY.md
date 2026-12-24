@@ -39,7 +39,7 @@ Runtime 只写自己的数据目录；对**真实项目**默认只读：只有�
 
 ### C. 由你负责（Runtime 不替你决定）
 
-- 选择账号/模型/额度，确认该厂商的服务条款允许这种用法。**Google Antigravity 官方 FAQ 明确禁止把 `agy` 封装在第三方编码 Agent 中**（消费者订阅不支持），Gemini CLI 自 2026-06-18 起停止为免费层 / AI Pro / Ultra 服务——见 [COMPATIBILITY.md](COMPATIBILITY.md)。PAR 的 `agy` 适配器因此实验性、默认禁用。
+- 启用外部模型前先核对账号和可用额度。[Google 官方 FAQ](https://antigravity.google/docs/faq/) 允许通过受支持的接口调用未修改的官方 CLI，包括作为其他 Agent 的工具。禁止绕过运行时、用作裸模型代理或共享个人权益。
 - 决定项目里哪些文件可以给外部模型看、是否允许联网、是否接受第三方 CLI 的读范围。
 - 亲自 `par project enable-write` 打开写入、逐项批准每个写任务、审阅 diff 后才 `git apply`。
 - 手工交接时决定能否把项目文件交给那个 GUI 应用的云端模型（每个交接包 README 都写了数据去向）。
@@ -57,7 +57,7 @@ CI 有四个作业：`smoke_install`（macOS）、`core_unittests`（macOS，含
 
 ## 它能写什么、不能写什么
 
-> **第三方条款不是 Runtime 能替你承担的风险**：外部 CLI 的服务条款由你与该厂商决定。2026-11-06 核对到 Google Antigravity 官方 FAQ 明确禁止把 `agy` 封装在第三方编码 Agent/应用中（消费者订阅不支持），以及 Gemini CLI 自 2026-06-18 起停止为免费层 / Google AI Pro / Ultra 提供服务。PAR 的 `agy` 适配器因此保持实验性、默认禁用；启用任何外部 Provider 前请看 [COMPATIBILITY.md](COMPATIBILITY.md) 的账号/条款列。Runtime 的技术隔离（私有 HOME、干净环境、文件比对）不能让一种被厂商条款禁止的用法变得合规。
+> 对话与项目任务独立。启用前请看 [兼容性](COMPATIBILITY.md) 和下方数据边界。
 >
 
 | 位置 | 能否写入 | 机制 |
@@ -134,7 +134,7 @@ CI 有四个作业：`smoke_install`（macOS）、`core_unittests`（macOS，含
 - **项目自带的 hooks / MCP / 插件一律拒绝**：`.agents/hooks.json` 会执行 shell 命令，`.agents/mcp_config.json` 会启动进程；`.agents/` 下只接受 `rules`、`skills`、`rules.json`、`AGENTS.md`、`GEMINI.md`，未知条目也拒绝。
 - **环境里没有任何 API key**：只放行代理/证书变量与关闭自更新的开关（`AGY_CLI_DISABLE_AUTO_UPDATE=true`，每次启动都设）；`GEMINI_API_KEY`、`GOOGLE_API_KEY`、`AGY_ADC_AUTH`、`GOOGLE_GEMINI_BASE_URL` 等有测试保证传不进去。
 - **登录检查用 `agy models`，不用 `-p /usage`**：实测未登录时 `-p /usage` 会打印 Google 登录网址并**等 60 秒**，而 `models` 立刻失败。
-- **已知缺口（诚实声明）**：①子代理——官方说主代理决定子代理的工具与权限，理论上可能绕过 `strict`，由 Kernel 的文件比对兜底，真实烟测需专门观察；②文件读写工具不在 `--sandbox` 里（沙箱只管命令），读范围靠 `allowNonWorkspaceAccess=false`，与 Codex 一样 P8 之前要评估系统级收紧；③模型运行时的真实行为（软拒绝措辞、写入是否被自动允许……）要等获批的真实烟测才能确认，见 AGY.md §12；④**官方 FAQ 的使用条款提示**：把 `agy` 包进第三方编码代理/应用、或配合第三方软件使用 Antigravity 登录，官方写明在消费者套餐下不受支持（甚至违反条款、可能导致账号被暂停）。这是账号层面的政策风险，由你决定边界，见 P4 报告。
+- **已知缺口（诚实声明）**：①子代理——官方说主代理决定子代理的工具与权限，理论上可能绕过 `strict`，由 Kernel 的文件比对兜底，真实烟测需专门观察；②文件读写工具不在 `--sandbox` 里（沙箱只管命令），读范围靠 `allowNonWorkspaceAccess=false`，与 Codex 一样 P8 之前要评估系统级收紧；③模型运行时的真实行为（软拒绝措辞、写入是否被自动允许……）要等获批的真实烟测才能确认，见 AGY.md §12；④[Google 官方 FAQ](https://antigravity.google/docs/faq/) 允许通过受支持的接口调用未修改的官方 CLI，包括作为其他 Agent 的工具。禁止绕过运行时、用作裸模型代理或共享个人权益。
 
 ## P5–P6 新增的面（MCP 桥、接力与交接）
 
@@ -240,3 +240,11 @@ Grant 是台账里的只增记录，只能由人在 CLI 创建和撤销：`par c
 - 恢复判断依赖心跳与时钟；机器睡眠恰好跨过阈值可能让另一个 Kernel 把活着的 attempt 误标为 `RECOVERY_REQUIRED`（不会丢数据，也不会启动第二个写入者）。
 - `par harness check` 的 git 事实依赖 `git` 可执行文件；找不到时相关字段缺失而不是报错。
 - 未重新验证各工具的原生记忆开关、WorkBuddy 身份文件是否被注入，这些需要读工具配置或模型会话，不属于 P0。
+
+## 可选的 Codex 对话
+
+只有信任的客户端才应启用对话。发送内容由主控选择，敏感信息检测无法识别全部隐私。热会话使用独立工作区、临时 HOME、严格权限和官方 CLI 的沙箱参数。发现工具调用、拒绝或权限异常时丢弃回复。事后检测无法保证工具从未运行。对话与项目任务的队列、并发、审批及补丁验收相互独立，不允许用讨论结果替代任务核验。
+
+台账只保留开始与结束等元数据。正常关闭清理临时目录，崩溃可能留下残余。客户端和厂商有独立的保留策略。不同用户不可共享同一桥进程。关闭、超时或恢复后的再次发送可能产生新的额度消耗。
+
+额外指定 `--chat-save` 会允许受信任主控在数据目录写入 0600 明文副本。同一系统用户能读取这些内容。保存时单独征得用户同意，按需用 `chat_delete` 删除。恢复只加载本地文本，之后的新问题会连同历史发送。禁止发送私人资料、项目文件和凭据。

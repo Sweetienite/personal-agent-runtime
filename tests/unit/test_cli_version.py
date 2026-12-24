@@ -35,7 +35,7 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(data["version"], par.__version__)
         self.assertEqual(data["phase"], par.PHASE)
         self.assertEqual(data["release_status"], par.RELEASE_STATUS)
-        self.assertEqual(data["release_status"], "released 2026-11-09")
+        self.assertEqual(data["release_status"], "released 2026-12-24")
         self.assertEqual(data["support_tier"], par.SUPPORT_TIER)
         self.assertEqual(data["supported_routes"], list(par.SUPPORTED_ROUTES))
         self.assertNotIn("P3", data["release_status"])

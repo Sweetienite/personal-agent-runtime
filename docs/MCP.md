@@ -128,3 +128,28 @@
 - `recover_task` 的 `terminate=true` 同理：只停 Kernel 能确认身份的进程，这与 `par task recover --terminate` 完全相同，现在协调者也能直接触发。
 - Claude Desktop 启动服务器时不在任何特定目录：`par mcp config` 打印的片段里带着 `env.PYTHONPATH`（指向 `par` 所在目录），不要删掉它，除非你已经把 `par` 安装进那个 Python。
 - 本阶段不提供 MCP 的资源、提示或采样功能，只有工具。
+
+## Codex 与 Antigravity 多轮文字对话
+
+### 接入
+
+1. 在 macOS 的 PAR 仓库根目录激活虚拟环境，运行 `python -m pip install -e .` 和 `par init`。
+2. 运行 `python examples/dialogue_setup.py --agy "$(command -v agy)"`。如果官方 CLI 不在 PATH，改用它的绝对路径。脚本只打印三段配置。新安装时分别将前两段写入对应文件，已有安装只合并缺少的条目，保留原有主控、审批和任务路由。
+3. 在终端运行 `par provider login antigravity`。按官方提示在浏览器登录，若需要授权码，仅将当次新码粘贴回终端，完成后输入 `/exit`。用 `par health --probe` 查询账户当前提供的型号，替换配置中的占位符。探测会通过官方 CLI 访问账户，不发送模型问题。
+4. 用 `par coordinator status` 确认主控是 Codex。第三段写入 Codex 配置。已有 PAR 项时只在启动参数末尾添加 `"--chat-worker", "agy_chat"`，设置 `tool_timeout_sec = 180`。重新连接后应有 26 个工具，原来的 21 项不变。
+5. 只有接受本地明文留存才追加 `--chat-save`。此时共 29 项工具。保存副本需要明确许可，关闭讨论不删除已保存副本。
+
+### 实例
+
+对 Codex 说「请用 PAR 请 Antigravity 独立判断虚构快递船在 95 分钟内最多跑几趟，每趟 22 分钟。再补充相邻两趟之间必须停靠 4 分钟，请它复核。最后问时限增加 4 分钟能否恢复原方案。保留分歧，最多三次调用，结束后关闭。」
+
+本版用官方 CLI 1.4.0 在 macOS 上验证了这道题。最初答案是 4 趟。新增条件后，4 趟需 100 分钟，3 趟需 74 分钟。保存后重启桥、恢复记录并删除副本，再提问时仍能解释 99 分钟为何差 1 分钟。另一条独立对话未收到原船名。本次只验证对话，未验证该版本的项目写入。
+
+### 控制方式
+
+- `chat_models` 查询型号。PAR 不自动更换模型。只有 Codex 主控、启用的 Antigravity 只读可用 Worker 才能发起讨论。
+- `chat_turn` 传入随机 thread、从 1 开始的 turn 和 message。mode 可选 discuss、independent（新对话独立判断）、review、debate 或 synthesize。主控决定每次提问与最终判断，模式提供讨论指引，不保证观点正确。
+- 后台模式传 `background=true`，用 `chat_poll` 取结果，`chat_close` 可取消并关闭。前台模式会阻塞同一桥。用 `chat_read` 按轮次和 speaker 查看单条原文。
+- `chat_save` 返回副本编号。`chat_restore` 传入 snapshot 与新 thread，在相同模型下恢复。用 `chat_delete` 传入 snapshot 删除磁盘副本。副本编号请保密。
+- 每条对话最多 8 轮，同时最多开 8 条。每个桥进程只接受一个在途请求，最多尝试 16 次，预检失败也计入。单轮启动后限时 90 秒。空闲 180 秒释放 CLI。热会话只发新问题和指引，冷启动会重发这条对话全部已保存文本。账户额度会随使用消耗。
+- 仅发送已获准的非敏感内容。对话不会自动带入项目或桌面聊天。详见[安全边界](SECURITY.md)和[协议](specs/MCP_BRIDGE_SPEC.md)。

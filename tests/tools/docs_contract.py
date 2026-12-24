@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from par import RELEASE_STATUS, SUPPORTED_ROUTES, SUPPORT_TIER, __version__  # noqa: E402
 from par.config import DEFAULT_APPROVAL_MODE  # noqa: E402
+from par.mcp.chat import CHAT, SAVED  # noqa: E402
 from par.mcp.catalog import TOOL_NAMES  # noqa: E402
 from par.providers.manifests import BUILTIN_MANIFESTS  # noqa: E402
 
@@ -72,6 +73,11 @@ def check_identity(facts: dict) -> None:
     runtime = facts.get("runtime") or {}
     if runtime.get("mcp_tools") != len(TOOL_NAMES):
         raise Problem(f"mcp_tools is {runtime.get('mcp_tools')!r}, catalog has {len(TOOL_NAMES)}")
+    if runtime.get("optional_dialogue_tools") != len(CHAT) or runtime.get("optional_snapshot_tools") != len(SAVED):
+        raise Problem("optional tool counts differ from the dialogue catalog")
+    names = list(TOOL_NAMES) + [item["name"] for item in CHAT + SAVED]
+    if len(names) != len(set(names)):
+        raise Problem("duplicate MCP tool name")
     if runtime.get("default_approval_mode") != DEFAULT_APPROVAL_MODE:
         raise Problem(f"default_approval_mode is {runtime.get('default_approval_mode')!r}, code says {DEFAULT_APPROVAL_MODE!r}")
     if runtime.get("entry_point") != "par":
@@ -128,7 +134,7 @@ def check_adapters(facts: dict) -> None:
         raise Problem("codex must stay VERIFIED_AUTO only while its evidence holds")
     if adapters["antigravity"]["status"] != "EXPERIMENTAL":
         raise Problem("antigravity must be EXPERIMENTAL (terms risk, disabled by default)")
-    if "prohibit" not in adapters["antigravity"].get("limitations", "").lower():
+    if "prohibits raw model proxying" not in adapters["antigravity"].get("limitations", "").lower():
         raise Problem("antigravity limitations must mention the vendor terms prohibition")
 
 

@@ -4,8 +4,8 @@
 # tagged release and 1.1.x are the productization/audit releases. Support stays scoped to the
 # routes named here; the P3 gate wording lives in release notes and acceptance records, not in
 # the user-facing version output.
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 PHASE = "RELEASE"
-RELEASE_STATUS = "released 2026-11-09"
+RELEASE_STATUS = "released 2026-12-24"
 SUPPORT_TIER = "scoped"
 SUPPORTED_ROUTES = ("codex_native", "manual_handoff")

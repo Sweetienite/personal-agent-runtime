@@ -3,9 +3,9 @@
   "product": "personal-agent-runtime",
   "display_name": "Personal Agent Runtime",
   "tagline": "A local, verifiable execution and coordination layer for AI coding agents.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "phase": "RELEASE",
-  "release_status": "released 2026-11-09",
+  "release_status": "released 2026-12-24",
   "support_tier": "scoped",
   "supported_routes": ["codex_native", "manual_handoff"],
   "license": "MIT",
@@ -16,9 +16,20 @@
     "entry_point": "par",
     "network_calls_from_src": false,
     "mcp_tools": 21,
+    "optional_dialogue_tools": 5,
+    "optional_snapshot_tools": 3,
     "default_approval_mode": "coordinator_autonomous",
     "ci_workflow": ".github/workflows/tests.yml",
     "ci_jobs": ["smoke_install", "linux_security_core", "linux_process_control", "core_unittests"]
+  },
+  "dialogue": {
+    "status": "EXPERIMENTAL",
+    "enabled_by_default": false,
+    "tested_version": "agy 1.4.0",
+    "host": "macOS 15.8.3 arm64",
+    "last_verified": "2026-12-24",
+    "evidence_url": "docs/MCP.md",
+    "scope": "Synthetic text only. Native follow-up, separate thread, background review, cache hit and explicit restore after a bridge restart."
   },
   "integration_modes": [
     {
@@ -74,7 +85,7 @@
       "auth": "Google login via the system keychain",
       "last_verified": "2026-10-15",
       "evidence_url": "docs/AGY.md",
-      "limitations": "Disabled by default. The vendor FAQ prohibits wrapping agy in third-party coding agents under consumer plans; not a recommended automatic path."
+      "limitations": "Disabled by default. The vendor FAQ permits supported CLI tool use and prohibits raw model proxying and entitlement sharing. Native dialogue tested separately."
     },
     {
       "id": "copilot",

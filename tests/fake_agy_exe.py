@@ -144,7 +144,17 @@ def run(root, cfg, argv, record):
         log_call(root, record)
         print(problem, file=sys.stderr, flush=True)
         return 2
-    prompt, problem = read_prompt(sys.stdin.buffer.read())
+    if not cfg.get("stream"):
+        return play_turn(root, cfg, opts, record, sys.stdin.buffer.read())
+    for line in sys.stdin.buffer:
+        result = play_turn(root, load(root), opts, record, line)
+        if result:
+            return result
+    return 0
+
+
+def play_turn(root, cfg, opts, record, line):
+    prompt, problem = read_prompt(line)
     scenario = pick(cfg, prior_runs(root))
     install_sigint(scenario.get("sigint", "graceful"))  # before the call is logged: a test may signal as soon as it sees it
     record["stdin"] = prompt

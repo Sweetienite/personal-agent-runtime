@@ -36,7 +36,7 @@ BUILTIN_MANIFESTS: "dict[str, AdapterManifest]" = {
     "antigravity": AdapterManifest(
         kind="antigravity", adapter_cls=AntigravityAdapter, capabilities=getattr(AntigravityAdapter, "CAPABILITIES", None),
         platforms=("darwin",), auth_mode="google_login_via_system_keychain", version_bound="agy 1.3.5",
-        automatic=True, note="experimental and disabled by default: the vendor terms prohibit third-party wrapping"),
+        automatic=True, note="experimental and disabled by default. Use the official CLI only. Raw model proxying and entitlement sharing are prohibited."),
     "copilot": AdapterManifest(
         kind="copilot", adapter_cls=CopilotAdapter, capabilities=getattr(CopilotAdapter, "CAPABILITIES", None),
         platforms=("darwin",), auth_mode="github_copilot_login", version_bound="GitHub Copilot CLI 1.0.5",

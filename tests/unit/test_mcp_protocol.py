@@ -134,6 +134,12 @@ class Framing(unittest.TestCase):
         self.assertEqual(replies[0]["error"]["code"], P.PARSE_ERROR)
         self.assertEqual(replies[1]["result"], {})
 
+    def test_depth_is_bounded_even_on_iterative_json_decoders(self):
+        self.assertEqual(P.decode(b'"' + b'[' * 200 + b'"'), '[' * 200)
+        P.decode(b"[" * 128 + b"]" * 128)
+        with self.assertRaises(ValueError):
+            P.decode(b"[" * 129 + b"]" * 129)
+
     def test_invalid_params_are_minus_32602(self):
         cases = [
             self.request("initialize", []),                                    # not an object
