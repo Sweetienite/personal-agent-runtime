@@ -6,6 +6,7 @@ prints the snippet for Claude Desktop's configuration and writes no file. Neithe
 from __future__ import annotations
 
 import json
+import signal
 import sqlite3
 import sys
 from pathlib import Path
@@ -27,6 +28,8 @@ def add_parser(sub: Any) -> None:
     c.add_argument("--data-dir", metavar="PATH", help="data directory (default: the standard one)")
     c.add_argument("--coordinator", default="claude_desktop", choices=sorted(known_names()),
                    help="who this bridge speaks for (default: claude_desktop); refused once another coordinator has taken over")
+    c.add_argument("--chat-worker", help="enable session-local Codex text dialogue with this Antigravity worker")
+    c.add_argument("--chat-save", action="store_true", help="allow explicit local plaintext dialogue snapshots")
     c.set_defaults(func=dispatch)
     c = actions.add_parser("config", help="print the snippet for Claude Desktop's configuration (writes nothing)")
     c.add_argument("--data-dir", metavar="PATH", help="data directory (default: the standard one)")
@@ -48,7 +51,18 @@ def _serve(args: Any) -> int:
     try:
         if kernel.inspection_diagnostic:
             _say_error(kernel.inspection_diagnostic, _data_hint(args))
-        return serve(Tools(kernel, getattr(args, "coordinator", "claude_desktop")), sys.stdin.buffer, sys.stdout.buffer, sys.stderr)
+        coordinator = getattr(args, "coordinator", "claude_desktop")
+        tools = Tools(kernel, coordinator)
+        if getattr(args, "chat_worker", None) and coordinator == "codex" and not kernel.inspection_only:
+            from par.mcp.chat import ChatTools
+            tools = ChatTools(kernel, args.chat_worker, saving=getattr(args, "chat_save", False))
+            previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
+            try:
+                return serve(tools, sys.stdin.buffer, sys.stdout.buffer, sys.stderr)
+            finally:
+                signal.signal(signal.SIGTERM, previous)
+                tools.shutdown()
+        return serve(tools, sys.stdin.buffer, sys.stdout.buffer, sys.stderr)
     except KeyboardInterrupt:
         return 0
     finally:

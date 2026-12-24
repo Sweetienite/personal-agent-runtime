@@ -1,12 +1,14 @@
 # Personal Agent Runtime（PAR）
 
-### **你的 Agent，你的工作流，不必属于同一家厂商。**
+### 让另一个 Agent 在改代码前先审一遍方案
 
-**把手里的 AI 编程工具真正组织起来。任务可以换人做，进度和证据不必从头来。**
+PAR 在本机管理任务、权限、独立工作副本和验证记录。你可以用 Codex 主持讨论，邀请 Antigravity 独立复核，也可以把任务交给使用其他工具的人。
 
-PAR 是一个开源、本地运行的 **跨 AI 工具协作 Runtime**。你可以通过**原生 CLI 执行、MCP 主控接入、结构化人工交接**，让不同厂商、不同界面的 AI 工具参与同一条工作流。任务状态、权限、工作副本与验收证据由 PAR Kernel 统一管理，不绑定在某段聊天记录里。
+**1.2.0 新功能** · [接通 Codex 与 Antigravity](docs/MCP.md#codex-与-antigravity-多轮文字对话) · [查看协议](docs/specs/MCP_BRIDGE_SPEC.md)
 
-**别只想着换模型。让不同 Agent 工具真正协作。**
+> “先请另一个 Agent 独立估算，再给它补充遗漏的约束。最后告诉我，哪些假设变了，哪里还有分歧。”
+
+对话沿用官方 CLI 的原生会话。各条讨论相互隔离，得到授权后可保存并恢复。PAR 不自动附带项目文件。执行代码任务时仍沿用原有审批与验收流程。
 
 [English](README.md) | 简体中文 · [快速上手](docs/QUICKSTART.md) · [人工交接](docs/HANDOFF.md) · [兼容性证据](docs/COMPATIBILITY.md)
 
@@ -15,43 +17,7 @@ PAR 是一个开源、本地运行的 **跨 AI 工具协作 Runtime**。你可�
 [![macOS verified](https://img.shields.io/badge/macOS-verified%20(Codex)-success.svg)](docs/en/COMPATIBILITY.md)
 [![tests](https://github.com/Sweetienite/personal-agent-runtime/actions/workflows/tests.yml/badge.svg)](https://github.com/Sweetienite/personal-agent-runtime/actions/workflows/tests.yml)
 
-> **当前版本：`1.1.1`**（[`v1.1.1`](https://github.com/Sweetienite/personal-agent-runtime/releases/tag/v1.1.1)，2026-11-10）。**协作工作流不绑定厂商，不等于所有工具都已自动适配。** 目前正式验证的自动 Worker 只有 Codex；WorkBuddy 验证的是**人工交接**；其他工具按 MCP 或人工交接条件参与。macOS 为已验证宿主，详见[兼容性与实测证据](docs/COMPATIBILITY.md)。
-
-## 同一个项目，调动你已经拥有的 AI 工具
-
-想象一个很实际的组合：
-
-```text
-你 → Codex（主控）：「分析任务、制定修改范围和验收标准」
-          │
-          ▼
-        PAR：任务合同 + 隔离工作副本 + 持久状态
-          │
-          ▼
-        WorkBuddy（人工交接 Worker）：使用已有额度修改代码
-          │
-          ▼
-        PAR：导入结果 → 检查 Diff → 独立重新运行测试
-          │
-          ▼
-        你：查看证据，决定是否将补丁应用到真实仓库
-```
-
-这是一条**可以理解、可以实际操作的跨工具工作流**。它不表示 PAR 能远程自动操控 WorkBuddy：你仍需打开导出的工作目录、将结果交回 PAR。对于已经完成正式验证的原生 CLI Worker，则可以由 PAR 自动启动和收集运行结果。
-
-### **把已有的额度，用在合适的任务上**
-
-你可能早就拥有多个 AI 编程工具：有的附带每日额度，有的会员包含积分，有的模型更便宜，有的适合承担困难决策。
-
-没必要让最昂贵的主控模型包办每一个简单修改。**让擅长决策的 Agent 做决策，让其他工具在你已经合法拥有的额度范围内完成适合它们的工作，再由 PAR 独立验收。**
-
-这不是绕过厂商限制的捷径：**额度是否可用、任务是否计费、是否允许自动化使用，都以各家实际规则为准**。PAR 不绕过限流、不规避付费、不保证省钱，也不会给没有程序化接口的 App 凭空变出自动调用能力。
-
-### **理论上兼容几乎任何 Agent，具体靠的是交接协议，而不是宣传 Logo**
-
-PAR 的**人工交接路径不预设厂商白名单**。理论上，只要一个工具能接收任务，并且让你带回**修改后的工作目录或有效补丁**，它就能有条件地参与代码任务。只能返回文字的网页或手机 AI，也可以参与不需要修改文件的分析任务。
-
-所以，这里提到 Codex、WorkBuddy、TRAE、Cursor 等名字，**只是例子，不是兼容范围的上限**。但要分清：能人工交接 ≠ 已验证该品牌 ≠ 支持原生自动执行；MCP 连接的是主控，不会自动把任意 MCP 客户端变成 Worker。具体支持状态请查看[接入说明](docs/HANDOFF.md)和[兼容性矩阵](docs/COMPATIBILITY.md)。
+> **当前版本：`1.2.0`**（[`v1.2.0`](https://github.com/Sweetienite/personal-agent-runtime/releases/tag/v1.2.0)，2026-12-24）。**协作工作流不绑定厂商，不等于所有工具都已自动适配。** 目前正式验证的自动 Worker 只有 Codex；WorkBuddy 验证的是**人工交接**；其他工具按 MCP 或人工交接条件参与。macOS 为已验证宿主，详见[兼容性与实测证据](docs/COMPATIBILITY.md)。
 
 ## 为什么需要 PAR
 
@@ -177,7 +143,7 @@ Kernel 在私有副本里运行任务的 `acceptance.checks`。检查通过后 `
 |---|---|---|---|---|
 | Codex CLI | 是 | 是 | — | `VERIFIED_AUTO`（`codex-cli 0.166.0-alpha.6`，macOS，ChatGPT 登录） |
 | Claude Desktop | 否 | 是 | — | `VERIFIED_COORDINATOR`（2026-10-16 只读 `list_tasks` 样本） |
-| Antigravity（`agy`） | 有代码 | 否 | — | `EXPERIMENTAL`，默认禁用，厂商条款禁止第三方封装 |
+| Antigravity（`agy`） | 有代码 | 否 | — | `EXPERIMENTAL`，默认禁用，原生对话单独验证 |
 | WorkBuddy | 否 | 否 | 是 | `VERIFIED_MANUAL`（5.9.3，macOS，2026-11-07） |
 | TRAE / Cursor / Windsurf / Cline / Aider | 否 | 否 | 条件性 | `GENERIC_MANUAL`，未验证 |
 | 网页/手机聊天 | 否 | 否 | 仅文本 | `GENERIC_TEXT`，仅 R0/R1 |

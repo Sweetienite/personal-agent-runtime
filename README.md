@@ -1,12 +1,14 @@
 # Personal Agent Runtime (PAR)
 
-### **Your agents. Your workflow. No single vendor in charge.**
+### Ask another agent to challenge a plan before changing code
 
-**Bring your own AI coding agents. Give them one shared workflow. Keep the evidence when the conversation ends.**
+PAR connects coding tools through a local task ledger, isolated workspaces and checks you can inspect. Use Codex to coordinate a task, ask Antigravity for a second opinion, or hand work to a person with a different tool.
 
-PAR is an open-source, local collaboration runtime for AI coding tools. It connects a coordinator, workers and your existing apps through **native CLI execution, MCP coordination or structured human hand-off**. A persistent Kernel owns task state, scoped permissions, workspaces and verification, so no single model or chat session has to own the entire job.
+**New in 1.2.0** · [Set up Codex and Antigravity dialogue](docs/en/DIALOGUE.md) · [Read the protocol](docs/specs/MCP_BRIDGE_SPEC.md)
 
-**Think beyond a model picker.** PAR is about getting independent AI *tools* to cooperate, even when they come from different vendors and do not expose the same API.
+> “Get an independent estimate. Challenge it with the missing constraint. Show me which assumptions changed.”
+
+The optional dialogue runs through the official CLI, keeps threads separate and can resume from an explicitly saved transcript. Project files are never attached automatically. Task execution has its own approval and verification path.
 
 [English](README.md) | [简体中文](README.zh-CN.md) · [Quickstart](docs/en/GETTING_STARTED.md) · [How integrations work](docs/en/INTEGRATIONS.md) · [Verified compatibility](docs/en/COMPATIBILITY.md)
 
@@ -15,43 +17,7 @@ PAR is an open-source, local collaboration runtime for AI coding tools. It conne
 [![macOS verified](https://img.shields.io/badge/macOS-verified%20(Codex)-success.svg)](docs/en/COMPATIBILITY.md)
 [![tests](https://github.com/Sweetienite/personal-agent-runtime/actions/workflows/tests.yml/badge.svg)](https://github.com/Sweetienite/personal-agent-runtime/actions/workflows/tests.yml)
 
-> **Current release: `1.1.1`** ([`v1.1.1`](https://github.com/Sweetienite/personal-agent-runtime/releases/tag/v1.1.1), 2026-11-10). **The workflow is tool-agnostic; automatic integrations are not universal.** Codex is the only formally verified automatic worker today. WorkBuddy has a verified **manual** hand-off; other tools participate conditionally through MCP or human hand-off. macOS is the verified host. [Exact evidence and limits](docs/en/COMPATIBILITY.md).
-
-## One project. The agents you already have.
-
-Picture this:
-
-```text
-You → Codex (coordinator): "Plan the change and define what passes."
-         │
-         ▼
-       PAR: task contract + scoped workspace + persistent state
-         │
-         ▼
-       WorkBuddy (manual worker): implement it using an existing plan/quota
-         │
-         ▼
-       PAR: import files → inspect diff → independently run checks
-         │
-         ▼
-       You: review the evidence and apply the patch if you choose
-```
-
-That is a **realistic cross-tool workflow**, not a claim that PAR remotely controls WorkBuddy. You open the exported workspace and bring the result back. The same task/evidence model also serves supported native CLI workers.
-
-### **Have unused AI credits? Put them to work.**
-
-Already paying for several subscriptions, or holding free, trial or included credits across AI coding tools? Your best model does not have to execute every bounded edit.
-
-Use a preferred coordinator for the decisions that matter. Delegate compatible tasks through PAR within the quotas you legitimately hold. Then let the Kernel check the result instead of paying another model just to believe the first one.
-
-**No promise of free execution or guaranteed savings.** Each provider's prices, quotas, account rules and terms still apply. PAR neither bypasses limits nor invents an API for a GUI-only product; manual hand-off remains manual.
-
-### **“Any agent” is a workflow promise, not a fake compatibility badge.**
-
-PAR has **no fixed whitelist for human-mediated participation**. In principle, a coding tool can join if you can give it the task and bring back an **edited workspace or valid patch**; a text-only chat can contribute to non-writing tasks. This includes tools and brands not named anywhere in this README.
-
-Automatic execution is narrower and requires a tested, permitted native adapter. An MCP-capable application may act as a **coordinator**; MCP alone does not turn it into an automatic worker. See [Integrations](docs/en/INTEGRATIONS.md) and the [evidence matrix](docs/en/COMPATIBILITY.md) before assuming a specific combination works.
+> **Current release: `1.2.0`** ([`v1.2.0`](https://github.com/Sweetienite/personal-agent-runtime/releases/tag/v1.2.0), 2026-12-24). **The workflow is tool-agnostic; automatic integrations are not universal.** Codex is the only formally verified automatic worker today. WorkBuddy has a verified **manual** hand-off; other tools participate conditionally through MCP or human hand-off. macOS is the verified host. [Exact evidence and limits](docs/en/COMPATIBILITY.md).
 
 ## Why PAR?
 
@@ -182,7 +148,7 @@ supported.
 |---|---|---|---|---|
 | Codex CLI | yes | yes | — | `VERIFIED_AUTO` (`codex-cli 0.166.0-alpha.6`, macOS, ChatGPT login) |
 | Claude Desktop | no | yes | — | `VERIFIED_COORDINATOR` (read-only `list_tasks` sample, 2026-10-16) |
-| Antigravity (`agy`) | code exists | no | — | `EXPERIMENTAL`, disabled by default, vendor terms prohibit third-party wrapping |
+| Antigravity (`agy`) | code exists | no | — | `EXPERIMENTAL`, disabled by default, [native dialogue](docs/en/DIALOGUE.md) tested separately |
 | WorkBuddy | no | no | yes | `VERIFIED_MANUAL` (5.9.3, macOS, 2026-11-07) |
 | TRAE / Cursor / Windsurf / Cline / Aider | no | no | conditional | `GENERIC_MANUAL`, not verified |
 | Web / mobile chat | no | no | text only | `GENERIC_TEXT`, R0/R1 only |

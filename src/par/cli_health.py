@@ -40,6 +40,9 @@ def cmd_health(args):
             print("  no workers configured: copy config/profiles.example.toml to <data dir>/config/profiles.toml")
         for pr in rep.get("probes", []):
             print(f"  probe   {pr['provider']}: {pr['status']}  {clean(pr['detail'])}" + (f"  (version {pr['version']})" if pr["version"] else ""))
+            models = (pr["facts"] or {}).get("models_in_catalog")
+            if models:
+                print("          available models: " + ", ".join(clean(m) for m in models))
             iso = (pr["facts"] or {}).get("isolation")
             if iso:
                 print(f"          extras switched off: {iso['features_disabled']} feature flag(s)"

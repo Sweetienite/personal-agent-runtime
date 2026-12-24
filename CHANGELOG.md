@@ -2,7 +2,12 @@
 
 User-facing summary of real changes. The detailed, line-by-line engineering log this project keeps for its own development (every behavior change, why it was made, what test proves it) is not part of this public repository — this file is the readable summary of that history.
 
-## Unreleased
+## 1.2.0 — 2026-12-24
+
+- [Native dialogue](docs/en/DIALOGUE.md) uses one official CLI process per warm thread. Ask for independent reasoning, cross-review, debate or synthesis. Poll or cancel background turns.
+- Model catalog diagnostics and a configuration helper simplify setup. Local plaintext snapshots require a separate opt-in.
+- MCP rejects JSON deeper than 128 containers consistently across Python versions. CI now checks framing on Python 3.14.
+- Source distributions exclude the private engineering log.
 
 - **Experimental GitHub Copilot text-answer adapter.** A new `kind = "copilot"` provider runs the
   bundled Copilot CLI 1.0.5 (pinned with `--no-auto-update`) for R0/R1 text tasks only. The prompt

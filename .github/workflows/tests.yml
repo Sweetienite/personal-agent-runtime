@@ -26,6 +26,10 @@ jobs:
       - run: pip install -e .
       - run: par doctor
       - run: par version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -B -m unittest tests.unit.test_mcp_protocol
 
   # T15: the pure-logic security core is platform independent. Linux CI runs the same negative
   # cases (path escape, contract allowlists, redaction, sensitive names, unknown vendor events)
@@ -95,6 +99,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e .
+      - name: Native dialogue with a scripted CLI
+        run: python -B -m unittest tests.unit.test_mcp_chat tests.unit.test_mcp_protocol
       - name: State, approval, contract, policy, hand-off and integration regressions
         run: >-
           python -B -m unittest

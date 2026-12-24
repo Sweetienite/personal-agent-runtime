@@ -20,6 +20,8 @@ MCP 是**主控接入协议**，不是自动 Worker 协议；一个客户端能�
 
 ## 调查环境
 
+以下为 11 月的历史调查。12 月 24 日的 Antigravity 1.4.0 对话实测单列于逐项证据。
+
 | 项 | 值 |
 |---|---|
 | 日期 | 2026-11-06（官方资料的检索日期，非「最后验证通过」日期） |
@@ -85,7 +87,7 @@ MCP 是**主控接入协议**，不是自动 Worker 协议；一个客户端能�
 
 | 排序 | 候选 | 等级 | 一句话理由 |
 |---|---|---|---|
-| 1 | **Antigravity CLI / `agy`** | `RED` | 官方 FAQ 明确禁止把 `agy` 包在第三方编码 Agent/应用中，且消费者订阅不支持自动账号轮换；PAR 正是第三方 runtime |
+| 1 | Antigravity CLI / `agy` | `EXPERIMENTAL` | 官方 CLI 原生对话已有合成题验证，项目自动执行仍未正式支持 |
 | 2 | **Gemini CLI** | `YELLOW`（偏 RED） | 官方 headless 接口齐全，但 2026-06-18 起免费层 / Google AI Pro / Ultra 已停服；本机 0.44.1 是旧版本，账号类型未确认，未跑真实任务 |
 | 3 | **Claude Code CLI** | `YELLOW` | 官方 `-p` + `stream-json` + `--bare` + 权限模式齐全，但本机未安装 CLI；官方 headless 文档未对消费者订阅的程序化使用给出条款许可；脚本化路径要求 API key 或云凭据 |
 | 4 | **Codex** | `EXISTING` + `GREEN` | 已有适配器用的正是官方 `codex exec --json`；2026-11-06 第一次真实复核受宿主嵌套沙箱限制，第二次在外部沙箱化条件下成功；**2026-11-07 在普通终端用产品默认 `-s` 模式再次取得成功的真实 R1/R2**，§12 复核完成、`TESTED_VERSION` = `0.166.0-alpha.6`；这不是新增 Provider |
@@ -97,17 +99,17 @@ MCP 是**主控接入协议**，不是自动 Worker 协议；一个客户端能�
 
 ## 逐项证据
 
-### 1. Antigravity CLI / `agy` — `RED`
+### 1. Antigravity CLI / `agy` — EXPERIMENTAL
 
 | 项 | 内容 |
 |---|---|
 | 官方资料 | [FAQ](https://antigravity.google/docs/faq) · [Headless mode](https://antigravity.google/docs/cli/headless) · [Authenticate](https://antigravity.google/docs/cli-install) |
-| 版本 / OS | 本机**未安装**；历史记录 `agy` 1.3.5 / macOS arm64（[AGY.md §1](AGY.md)），不可当作当前环境的证据 |
+| 版本 / OS | 2026-12-24，macOS，官方 CLI 1.4.0 |
 | 官方 headless 能力 | `agy -p`（`--print`）；`--output-format text\|json\|stream-json`（NDJSON，含 `conversation_id`、`status`、`response`、`usage`）；未认证时以 `authentication required` 退出而非挂起；支持 `GEMINI_API_KEY`（需在 `~/.gemini/antigravity-cli/settings.json` 设 `modelProvider = "gemini"`）与 Google Cloud ADC 供无头/CI 使用 |
-| 账号 / 条款 | **FAQ 原文**：「Using third-party software, tools, or services to access Antigravity is a violation of our Terms of Service … Such actions can result in suspension or termination of your account」，以及「Wrapping agy inside third-party coding agents or applications, or automating account rotation, is not supported under consumer plans」；官方建议第三方编码 Agent 改用 **Gemini Enterprise 或 Google AI Studio API key** |
-| 实测方法 | 本机 `command -v agy` → 不存在；未运行任何 `agy` 命令 |
-| 没有测的内容 | 全部真实运行、登录、额度、取消、沙箱、事件解析 |
-| 判定 | PAR 是一个第三方编码 runtime，把 `agy` 作为自动 Worker 封装正好落在官方禁止的范围内。即使技术可行也**不能**作为正式自动路径。现有 `agy` 适配器保留为「实验/风险」，默认禁用，且不得指导规避使用限制 |
+| 账号 / 条款 | [Google 官方 FAQ](https://antigravity.google/docs/faq/) 允许通过受支持的接口调用未修改的官方 CLI，包括作为其他 Agent 的工具。禁止绕过运行时、用作裸模型代理或共享个人权益。 |
+| 实测方法 | 官方 CLI 原生多轮与 MCP 交替对话、保存、重启恢复。见 [MCP](MCP.md) |
+| 没有测的内容 | 本次没有重测真实项目写入、远端账户和其他系统 |
+| 判定 | 保持默认禁用，只对列出的实测范围作结论 |
 
 ### 2. Gemini CLI — `YELLOW`（偏 RED）
 
@@ -192,7 +194,7 @@ MCP 是**主控接入协议**，不是自动 Worker 协议；一个客户端能�
 
 ## 对现有文档的影响
 
-- [AGY.md](AGY.md) 记录的是 2026-10-15 的 `agy` 1.3.5 真实烟测（技术可行性证据）。**技术可行 ≠ 条款许可**：官方 FAQ 现已明确禁止第三方封装。该适配器必须保持「实验/风险、默认禁用」，且文档中不得把它写成正式支持，也不得指导规避使用限制。
+- [AGY.md](AGY.md) 的历史单次任务与本版对话分开评价。[Google 官方 FAQ](https://antigravity.google/docs/faq/) 允许通过受支持的接口调用未修改的官方 CLI，包括作为其他 Agent 的工具。禁止绕过运行时、用作裸模型代理或共享个人权益。
 - [CODEX.md](CODEX.md) 中「PATH 上的 `codex` 是坏的安装」属于作者环境结论，不作为通用兼容承诺；内置二进制当前是 alpha 版本，升级后需按 §12 复核。
 - [ADAPTERS.md](ADAPTERS.md) 的「接入真实 Provider 的清单」仍是**工程检查表**，不是兼容性声明。本文的矩阵才是公开标签的唯一依据。
 

@@ -117,3 +117,22 @@ size caps; the exact-tool-list test; the source-scan test; invalid ids (`../x`, 
 ## Done when
 
 All your tests pass, the full suite passes, `docs/MCP.md` exists, `docs/specs/MUTATIONS_MCP.txt` exists with verified patterns, and your report follows `COMMON_RULES.md`.
+
+## Optional Codex dialogue
+
+The default task catalog stays at 21 tools. All JSON-RPC input is bounded to 128 nested containers and 256 KiB per frame. Only a non-inspection Codex bridge started with `--chat-worker WORKER` adds these tools. The worker must be a configured read-capable Antigravity route. Lease checks guard access and reply collection. Closing remains possible after takeover.
+
+| Tool | Fields | Effect |
+|---|---|---|
+| chat_models | none | Signed account catalog probe, up to 40 slugs, no model prompt |
+| chat_turn | thread, turn, message, optional mode and background | One new turn or cached completed answer for the same turn, text and mode |
+| chat_poll | thread | Collect a background result or report pending |
+| chat_read | thread, turn, optional speaker | Return one local message, default Antigravity, alternative Codex |
+| chat_close | thread | Cancel, forget, retire id |
+| chat_save | thread | With --chat-save only, write a new plaintext snapshot and return its id |
+| chat_restore | thread, snapshot | With --chat-save only, load into an unused thread on the same model |
+| chat_delete | snapshot | With --chat-save only, remove that snapshot |
+
+Thread ids contain 1–48 ASCII letters, digits, underscores or hyphens. Use random values. Turns are consecutive integers 1–8. Nonblank messages have at most 4000 characters and 5000 JSON-encoded characters. MCP scrubbing must leave the input unchanged. Modes are discuss (default), independent (fresh thread), review, debate and synthesize. Use background=true for cancellation. Failed turns do not advance history. New attempts consume one of 16 slots per connection including preflight failures. No automatic retries. A maximum of eight open threads and one outstanding turn per connection apply. Reconnect after retiring 64 ids.
+
+A warm turn uses the same official CLI process and sends just its new question with instructions. Cold starts replay the accepted transcript. Every accepted result must match a strict CLI session. Worker modes, reported model when present and conversation identity are checked. Rejected replies invalidate native state. The 90 s deadline starts after launch. Idle cleanup after 180 s forgets native state only. Snapshot ids are 32 random hexadecimal digits. The 384 KiB local JSON limit applies per file. Closing a thread does not delete snapshots. Snapshots contain accepted text, mode and model, never provider credentials or native session state. Task commands, permissions and schema remain unchanged.

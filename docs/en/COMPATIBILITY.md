@@ -4,8 +4,8 @@ This page is the human-readable form of [docs/product-capabilities.json](../prod
 The JSON is deliberately conservative; the tables below explain what each label means and which
 dated evidence supports it.
 
-**Product status:** `1.1.1`, released 2026-11-09 ([tag `v1.1.1`](https://github.com/Sweetienite/personal-agent-runtime/releases/tag/v1.1.1)).
-Release status reported by `par version`: `released 2026-11-09`, support tier `scoped`, routes
+**Product status:** `1.2.0`, released 2026-12-24 ([tag `v1.2.0`](https://github.com/Sweetienite/personal-agent-runtime/releases/tag/v1.2.0)).
+Release status reported by `par version`: `released 2026-12-24`, support tier `scoped`, routes
 `codex_native` and `manual_handoff`.
 
 ## 1. Evidence levels
@@ -31,7 +31,7 @@ A technical interface existing is never enough to earn `VERIFIED_*`.
 |---|---|---|---|---|---|---|
 | Codex CLI | Yes | Yes | — | `VERIFIED_AUTO` (worker); `VERIFIED_COORDINATOR` (read-only) | `codex-cli 0.166.0-alpha.6`, macOS 15.6.1 arm64, ChatGPT login, 2026-11-07 (worker); 2026-10-16 (coordinator) | Real R1/R2 with the default `read-only`/`workspace-write` sandbox; coordinator sample called `list_tasks` |
 | Claude Desktop | No | Yes | — | `VERIFIED_COORDINATOR` | macOS 15.6.1 arm64, 2026-10-16 | Tool discovery and a real read-only `list_tasks`; submit/decision calls were scripted, not real |
-| Antigravity (`agy`) | Code exists | No | — | `EXPERIMENTAL` | `agy 1.3.5`, macOS arm64, historical smoke 2026-10-15 | Adapter smoke only; disabled by default; vendor FAQ prohibits wrapping it in third-party coding agents under consumer plans |
+| Antigravity (`agy`) | Code exists | No | — | `EXPERIMENTAL` | 1.4.0 on macOS, synthetic dialogue on 2026-12-24 | Disabled by default. [Dialogue](DIALOGUE.md) tested separately from project execution. |
 | WorkBuddy | No | No | Yes | `VERIFIED_MANUAL` | WorkBuddy 5.9.3, macOS 15.6.1, 2026-11-07 | Real R2 export → GUI edit → import; Kernel check PASS, boundary clean, `REVIEW_REQUIRED`, nothing applied |
 | TRAE | No | No | Conditional | `GENERIC_MANUAL` | — | Documented path; no dated export/import record |
 | Cursor | No | No | Conditional | `GENERIC_MANUAL` | — | Documented path; no dated export/import record |
@@ -48,8 +48,8 @@ Notes:
   an automatic code worker. Native execution requires an adapter manifest in this build.
 - **One tool can hold both roles.** Codex can coordinate one task and execute another; the Kernel
   separates sessions, HOME and audit records.
-- **Account and terms risk is yours.** Antigravity is the clearest example: technically present,
-  contractually unsafe to present as a recommended automatic path.
+- Review the [Antigravity FAQ](https://antigravity.google/docs/faq/) before use. The supported CLI can be called as a tool.
+  Using it as a raw model proxy or sharing entitlements is prohibited.
 
 ## 3. Host operating systems
 

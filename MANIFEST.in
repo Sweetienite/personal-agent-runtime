@@ -10,6 +10,7 @@ include CODE_OF_CONDUCT.md
 include pyproject.toml
 
 recursive-include docs *.md *.json
+exclude docs/CHANGELOG.md
 recursive-include examples *.md *.py *.json
 recursive-include tests *.py *.json
 recursive-include acceptance *.md

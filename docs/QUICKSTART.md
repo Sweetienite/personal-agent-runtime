@@ -31,7 +31,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .     # 或 uv venv --python 3
 export PAR_DATA_DIR="$(mktemp -d)"                      # 换成你自己的空目录也可以
 .venv/bin/par init                                      # 创建 0700 的数据目录
 .venv/bin/par doctor                                    # 期望 PASS 5 | WARN 0 | FAIL 0
-.venv/bin/par version                                   # par 1.1.1 (phase RELEASE) + release status + support routes
+.venv/bin/par version                                   # par 1.2.0 (phase RELEASE) + release status + support routes
 ```
 
 `par init` 会打印内置默认审批模式 `coordinator_autonomous` 的提示：MCP 主控可在当前租约内批准、拒绝、验收、关闭；要让人独占决定权，请在 `profiles.toml` 里设为 `coordinator_scoped` 或 `human_only`。
@@ -131,7 +131,7 @@ cd -  # 回到 personal-agent-runtime
 ## 5. 真实 Provider 之前先看这里
 
 - 默认**没有任何适配器**。只有配置里启用 `codex` / `antigravity` / `copilot` 并写明绝对路径的 `executable` 才会注册；Copilot 只支持 R0/R1 文本答题。
-- Google Antigravity 官方 FAQ 明确禁止把 `agy` 封装在第三方编码 Agent/应用中；Gemini CLI 自 2026-06-18 起停止为免费层 / AI Pro / Ultra 用户服务。**技术可行 ≠ 条款许可**，见 [COMPATIBILITY.md](COMPATIBILITY.md)。
+- Antigravity 默认禁用。[对话接入](MCP.md)单独配置。[Google 官方 FAQ](https://antigravity.google/docs/faq/) 允许通过受支持的接口调用未修改的官方 CLI，包括作为其他 Agent 的工具。禁止绕过运行时、用作裸模型代理或共享个人权益。
 - 真实项目写入要你亲自 `par project enable-write ID`（先体检、再敲一遍 id 确认），且**每个写任务**仍逐项批准；补丁永远不会自动应用到项目，要你自己 `git apply`。见 [SECURITY.md](SECURITY.md)。
 - 真实 Codex 需要 ChatGPT 订阅登录、签名二进制与绝对路径；模型调用会消耗你的订阅额度。`par health --probe` 是离线检查，不调用模型。
 - 不提供「强行关掉权限」的排障方案；无法运行时 `par health` / `doctor` 会给出原因。

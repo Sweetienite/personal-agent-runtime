@@ -129,8 +129,8 @@ credentials, personal paths or third-party project data. See [.github/SECURITY.m
 - Workers and checks run as your user; there is no `sandbox-exec`/container runner in this release.
 - Codex is verified only for `codex-cli 0.166.0-alpha.6` on macOS with a ChatGPT login; upgrading
   the CLI requires re-validation.
-- Antigravity is experimental, disabled by default, and the vendor's consumer terms prohibit
-  wrapping it in third-party coding agents.
+- Antigravity [dialogue](DIALOGUE.md) is experimental and disabled by default. Respect the
+  [official FAQ](https://antigravity.google/docs/faq/), including the restrictions on model proxies and shared accounts.
 - Copilot is experimental and disabled by default; it answers R0/R1 text tasks only. One controlled
   real call through the private HOME with the real-keychain link succeeded (`PAR-COPILOT-OK`,
   `exitCode=0`, all tools disabled, no file changes). This is a single text answer, not full R1/R2

@@ -1,6 +1,6 @@
 # Antigravity（`agy`）适配器（P4）：版本兼容记录与决策依据
 
-> **⚠️ 条款风险（2026-11-06 核对，优先于下文所有技术结论）**：Google Antigravity 官方 FAQ 明确写明，使用第三方软件/工具/服务访问 Antigravity 违反其服务条款，可能导致账号被暂停或终止；`agy -p` 无头模式面向直接脚本与 CI，**消费者订阅方案不支持把 `agy` 封装在第三方编码 Agent 或应用中，也不支持自动轮换账号**。官方建议第三方编码 Agent 改用 Gemini Enterprise 或 Google AI Studio API key。PAR 正是第三方 runtime，因此本适配器只能保持**实验/风险、默认禁用**，不得作为正式自动路径发布，也不得据此指导规避使用限制。技术可行性（下文 §11 的真实烟测）**不等于条款许可**。详见 [COMPATIBILITY.md](COMPATIBILITY.md) 的 `RED` 判定。
+> **2026-12-24 更新**　[Google 官方 FAQ](https://antigravity.google/docs/faq/) 允许通过受支持的接口调用未修改的官方 CLI，包括作为其他 Agent 的工具。禁止绕过运行时、用作裸模型代理或共享个人权益。PAR 仍默认禁用该实验适配器。[原生对话](MCP.md)单独验证，以下单次任务记录保留原测试版本。
 >
 
 > 本文记录「这个适配器依据什么、对哪个版本的 `agy` 做过什么验证」。每一条都标明证据来源：**官方文档**（Antigravity CLI 官方文档页面，括号里是页面名）、**离线实测**（本机运行了不调用模型、不联网的命令）、**真实实测**（用真实安装的 `agy` 做过：不调用模型的探测，以及获批的真实运行）、**未验证**（需要真实运行才能确认，列在 §12，并写明怎么验证）。
@@ -112,7 +112,7 @@ agy --input-format stream-json --output-format stream-json --model <模型> --sa
 | API key 模式 | 需要 `settings.json` 里 `modelProvider="gemini"` **并且** 环境里有 `GEMINI_API_KEY`。**两者都不会出现**：settings 由 Runtime 写、不含该键；子进程环境是干净的、只放行代理/证书变量 | 官方文档 + `test_agy_adapter.py`（环境白名单、泄漏测试） |
 | ADC / 自定义端点 | `AGY_ADC_AUTH`、`GOOGLE_GEMINI_BASE_URL`、`GOOGLE_CLOUD_QUOTA_PROJECT` 同样不会被传入 | 同上 |
 | 模型可用性 | 官方模型表按套餐区分；**你的账号能用哪些以 `agy models` 为准**（上一行）。Runtime 不替你选模型 | 真实实测 |
-| **官方 FAQ 的使用条款提示（请你判断）** | FAQ 两条：①用第三方软件（举例 Claude Code、OpenClaw、OpenCode）配合你的 Antigravity 登录属于违反服务条款，可能导致账号被暂停或终止，建议改用 Gemini Enterprise 或 Google AI Studio 的 API key；②无头模式 `agy -p` 「面向直接脚本与 CI 工作流」，把 `agy` **包进第三方编码代理或应用**、或自动轮换账号，在**消费者套餐下不受支持**。本 Runtime 是你自己的本地脚本直接调用官方 CLI 的无头模式，贴近「直接脚本」；但若 P5 的 MCP 桥让 Claude Desktop 驱动任务、进而由它触发 `agy` 运行，就可能被解读为「包进第三方编码代理」。**这是账号层面的政策风险，不是技术问题，需要你决定**（选项见 P4 报告） | 官方文档（faq） |
+| 官方使用边界 | [Google 官方 FAQ](https://antigravity.google/docs/faq/) 允许通过受支持的接口调用未修改的官方 CLI，包括作为其他 Agent 的工具。禁止绕过运行时、用作裸模型代理或共享个人权益。 | [Headless](https://antigravity.google/docs/cli/headless/) |
 
 ## 6. 与旧 `gemini` CLI 的关系
 

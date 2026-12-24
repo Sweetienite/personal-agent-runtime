@@ -411,6 +411,14 @@ MUTATIONS = [
     ('M941', 'an older ledger without candidates raises a raw SQL error again', 'src/par/core/store.py', '        if self.read_only and not self.candidates_available:\n            return []', '        if False:\n            return []', T + 'test_config_inspection'),
     ('M942', 'inspection-only decisions lose their reason', 'src/par/mcp/tools.py', '"allowed_actions": [], "reason": "inspection-only"', '"allowed_actions": [], "reason": "ok"', T + 'test_config_inspection'),
     ('M943', 'read-only inspection opens the ledger writable', 'src/par/core/store.py', 'Path(os.path.abspath(self.path)).as_uri() + "?mode=ro"', 'Path(os.path.abspath(self.path)).as_uri() + ""', T + 'test_config_inspection'),
+    ('M944', 'chat worker gains writes', 'src/par/execution/dialogue.py', 'self.model, allow_write=False', 'self.model, allow_write=True', T + 'test_mcp_chat'),
+    ('M945', 'chat ignores coordinator lease', 'src/par/mcp/chat.py', 'if self._lease_problem() and name != "chat_close":', 'if False:', T + 'test_mcp_chat'),
+    ('M946', 'chat accepts tool calls', 'src/par/execution/dialogue.py', '"warning", "tool", "error"', '"warning", "error"', T + 'test_mcp_chat'),
+    ('M947', 'chat forgets transcript', 'src/par/mcp/chat.py', 'json.dumps(history + [question]', 'json.dumps([] + [question]', T + 'test_mcp_chat'),
+    ('M948', 'chat accepts private paths', 'src/par/mcp/chat.py', 'or scrub(message, self._data_dir, 4000) != message', '', T + 'test_mcp_chat'),
+    ('M949', 'chat accepts public snapshots', 'src/par/mcp/snapshots.py', 'meta.st_mode & 0o077', 'False', T + 'test_mcp_chat'),
+    ('M950', 'chat sends the transcript every turn', 'src/par/execution/dialogue.py', 'prompt = followup if reused else fresh', 'prompt = fresh', T + 'test_mcp_chat'),
+    ('M951', 'JSON nesting bound removed', 'src/par/mcp/protocol.py', 'if depth > 128:', 'if False:', T + 'test_mcp_protocol'),
 ]
 
 
